@@ -12,3 +12,6 @@
 *.lisp   text eol=lf
 *.asd    text eol=lf
 *.md     text eol=lf
+# ...and so are bin/'s commands, which are Lisp files with no suffix.  CRLF there also
+# breaks their first line, which sh reads: "$0" followed by a carriage return.
+bin/*    text eol=lf

@@ -25,6 +25,11 @@ jobs:
             name: windows
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
+    # A hang is a failure, not a 6-hour run.
+    timeout-minutes: 15
+    # The Lisp every step and every bin/ command runs on.
+    env:
+      LISP: sbcl
     steps:
       - uses: actions/checkout@v4
         with: { path: glass-sdl }
@@ -68,4 +73,20 @@ jobs:
         # — everything except pixels reaching a screen.
         env:
           SDL_VIDEODRIVER: dummy
-        run: sbcl --script glass-sdl/inspect/bindings-probe.lisp
+        run: $LISP --script glass-sdl/inspect/bindings-probe.lisp
+
+      # bin/test: the command's arguments in the image, then the same probe.  Started
+      # through bash because Windows' bash will not exec a file without a #! line, and
+      # bin/ files cannot have one (no Lisp's LOAD accepts it).
+      - name: Tests
+        shell: bash
+        working-directory: glass-sdl
+        env:
+          SDL_VIDEODRIVER: dummy
+        run: bash bin/test
+
+      # The command a person types, started the way they start it.
+      - name: Command
+        shell: bash
+        working-directory: glass-sdl
+        run: bash bin/glass-sdl --help

@@ -10,7 +10,35 @@ desktop, wherever that desktop is running.
 (glass-sdl:view :host "127.0.0.1" :port 5901)
 ```
 
+Or from a shell, with this checkout beside glass and its siblings:
+
+```sh
+bin/glass-sdl                    # 127.0.0.1:5901; bin/glass-sdl HOST PORT, or --help
+```
+
 Or, with kiln: `kiln local --view` (a desktop and its window, in one process).
+
+## Tests
+
+```sh
+bin/test
+# glass-sdl: every test passed
+```
+
+It checks the command's arguments in the image, then runs
+`inspect/bindings-probe.lisp` under SDL's dummy video driver, so it needs libSDL2 but
+no display (about 3 seconds). `inspect/audio-probe.lisp` wants an audio device, so it
+is run by hand: `$LISP --script inspect/audio-probe.lisp`.
+
+Both bin/ files are Lisp that runs on `$LISP` (default `sbcl`). In a running image,
+`(glass-sdl.cli:main '("--help"))` is the command without a process.
+
+A standalone executable (`glass-view`, with libSDL2 beside it), built on the platform
+it will run on:
+
+```sh
+$LISP --dynamic-space-size 2048 --script bin/build-exe.lisp [output]
+```
 
 ## What it is
 
@@ -52,7 +80,7 @@ Two things the binding has to get right, both discovered the hard way:
 
 ## Platforms
 
-All three verified with `inspect/bindings-probe.lisp`, which asks what a port
+All three verified with `inspect/bindings-probe.lisp` (CI runs it on each, with `bin/test`), which asks what a port
 actually turns on: is the library found, do the symbols resolve, do the calls
 return what C says, are the struct offsets right, does a pinned Lisp vector
 upload as a texture.

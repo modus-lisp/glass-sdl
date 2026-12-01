@@ -13,7 +13,7 @@
 ;;;; is the audible failure, a click.  Steady is what correct looks like, so this samples it
 ;;;; over a second rather than asking once.
 ;;;;
-;;;;   sbcl --script inspect/audio-probe.lisp
+;;;;   $LISP --script inspect/audio-probe.lisp
 
 (require :asdf)
 (unless (find-package :quicklisp)

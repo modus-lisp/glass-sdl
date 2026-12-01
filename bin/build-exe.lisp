@@ -1,6 +1,6 @@
 ;;;; bin/build-exe.lisp — save glass-sdl as a standalone executable.
 ;;;;
-;;;;   sbcl --dynamic-space-size 2048 --script bin/build-exe.lisp [output]
+;;;;   $LISP --dynamic-space-size 2048 --script bin/build-exe.lisp [output]
 ;;;;
 ;;;; Produces a single binary with the whole viewer inside it.  The only thing
 ;;;; that has to sit beside it is libSDL2 (SDL2.dll on Windows), because that is

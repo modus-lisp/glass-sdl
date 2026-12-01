@@ -6,7 +6,7 @@
 ;;;; struct offsets right.  Under SDL_VIDEODRIVER=dummy it answers on a machine
 ;;;; with no screen at all, which is what CI is.
 ;;;;
-;;;;   sbcl --script inspect/bindings-probe.lisp
+;;;;   $LISP --script inspect/bindings-probe.lisp
 
 (require :asdf)
 ;; Siblings, found relative to this file, so the workspace can live anywhere.

@@ -30,4 +30,18 @@ boundary."
                              (:file "keys")
                              (:file "audio-out")
                                (:file "audio-in")
-                             (:file "view")))))
+                             (:file "view")
+                             (:file "cli")))) ; the glass-sdl command (bin/glass-sdl): MAIN returns an exit code
+  :in-order-to ((test-op (test-op "glass-sdl/test"))))
+
+(asdf:defsystem :glass-sdl/test
+  :description "bin/test: the command's arguments in the image, then the FFI probe under
+SDL's dummy video driver in a fresh image."
+  :depends-on ("glass-sdl")
+  :components ((:module "inspect"
+                :serial t
+                :components ((:file "cli-test")    ; bin/glass-sdl's arguments, in the image
+                             (:file "probes"))))   ; bindings-probe.lisp, one process
+  ;; Each RUN signals an error on a failure: test-op ignores what PERFORM returns.
+  :perform (test-op (o c) (uiop:symbol-call :glass-sdl.cli-test :run)
+                          (uiop:symbol-call :glass-sdl.probes :run)))
