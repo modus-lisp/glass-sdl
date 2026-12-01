@@ -10,7 +10,7 @@ desktop, wherever that desktop is running.
 (glass-sdl:view :host "127.0.0.1" :port 5901)
 ```
 
-Or, against a containerised desktop: `kiln view`.
+Or, with kiln: `kiln local --view` (a desktop and its window, in one process).
 
 ## What it is
 
