@@ -97,7 +97,8 @@ install fine, but `--platform linux/amd64` there is Rosetta, and Rosetta does no
 implement the segment selector SBCL uses for thread-local storage. `sbcl.exe
 --version` prints (it exits before the runtime initialises); anything that
 evaluates Lisp dies with `rosetta error: invalid gdt selector index 5`. Windows
-needs a Windows kernel — a real machine or a CI runner.
+needs a Windows kernel — a real machine.  (CI runs Linux only, so Windows and macOS are
+checked by hand: `bin/test` on each.)
 
 libSDL2 at runtime:
 

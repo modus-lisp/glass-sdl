@@ -1,9 +1,11 @@
-# Does the FFI hold together on each platform?
+# Does the FFI hold together?  On GitHub, Linux only.
 #
-# macOS is developed on and Linux is easy to reach, but Windows cannot be tested
-# from either: containers share the host kernel, so a Windows image needs a
-# Windows machine. A CI runner IS that machine, which makes this the only honest
-# way to answer the question — and it keeps answering it.
+# The org runs Linux on GitHub and nothing else (2026-12-01): macOS minutes cost ten times
+# Linux's, and once the month's free minutes were gone the macOS leg sat waiting for a runner
+# until its time limit, every push.  macOS is where this is developed, so bin/test runs there
+# by hand; Windows is checked by hand on a Windows machine.  The macOS and Windows legs that
+# used to be here are in this file's history (brew install sbcl sdl2; choco install sbcl and
+# SDL2's release zip, with core.autocrlf false so the sources stay LF).
 name: platforms
 
 on:
@@ -12,32 +14,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            name: linux
-          - os: macos-latest
-            name: macos
-          - os: windows-latest
-            name: windows
-    runs-on: ${{ matrix.os }}
-    name: ${{ matrix.name }}
+  linux:
+    runs-on: ubuntu-latest
     # A hang is a failure, not a 6-hour run.
     timeout-minutes: 15
     # The Lisp every step and every bin/ command runs on.
     env:
       LISP: sbcl
     steps:
-      # LF CHECKOUTS ON WINDOWS.  Git for Windows converts text files to CRLF by default,
-      # and a FORMAT string with a ~-newline directive then reads "~\r\n": cram's tar.lisp
-      # failed to compile here with an error inside FORMATTER.  The sources are LF.
-      - name: LF line endings
-        shell: bash
-        run: git config --global core.autocrlf false
-
       - uses: actions/checkout@v4
         with: { path: glass-sdl }
 
@@ -47,53 +31,30 @@ jobs:
       # work arrived without anybody updating this line; and glass -> cl-transport
       # since the listener layer moved out of glass.
       - name: Sibling checkouts
-        shell: bash
         run: |
           for r in glass cram reed cl-transport; do
             git clone --depth 1 -q https://github.com/modus-lisp/$r.git "$r"
           done
 
-      - name: SBCL and SDL2 (linux)
-        if: matrix.name == 'linux'
+      - name: SBCL and SDL2
         run: sudo apt-get update -qq && sudo apt-get install -y -qq sbcl libsdl2-2.0-0
 
-      - name: SBCL and SDL2 (macos)
-        if: matrix.name == 'macos'
-        run: brew install sbcl sdl2
-
-      - name: SBCL and SDL2 (windows)
-        if: matrix.name == 'windows'
-        shell: pwsh
-        run: |
-          choco install sbcl --no-progress -y
-          # SDL2's own release zip: the runtime DLL, dropped where the loader looks.
-          $v = "2.30.9"
-          Invoke-WebRequest -Uri "https://github.com/libsdl-org/SDL/releases/download/release-$v/SDL2-$v-win32-x64.zip" -OutFile sdl2.zip
-          Expand-Archive sdl2.zip -DestinationPath sdl2
-          Copy-Item sdl2\SDL2.dll $env:GITHUB_WORKSPACE\SDL2.dll
-          echo "$env:GITHUB_WORKSPACE" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
       - name: Probe
-        shell: bash
-        # No display on any runner, so SDL's dummy driver stands in. That exercises
+        # No display on a runner, so SDL's dummy driver stands in. That exercises
         # the library lookup, every symbol, the struct offsets and the pixel upload
         # — everything except pixels reaching a screen.
         env:
           SDL_VIDEODRIVER: dummy
         run: $LISP --script glass-sdl/inspect/bindings-probe.lisp
 
-      # bin/test: the command's arguments in the image, then the same probe.  Started
-      # through bash because Windows' bash will not exec a file without a #! line, and
-      # bin/ files cannot have one (no Lisp's LOAD accepts it).
+      # bin/test: the command's arguments in the image, then the same probe.
       - name: Tests
-        shell: bash
         working-directory: glass-sdl
         env:
           SDL_VIDEODRIVER: dummy
-        run: bash bin/test
+        run: bin/test
 
       # The command a person types, started the way they start it.
       - name: Command
-        shell: bash
         working-directory: glass-sdl
-        run: bash bin/glass-sdl --help
+        run: bin/glass-sdl --help
