@@ -31,6 +31,13 @@ jobs:
     env:
       LISP: sbcl
     steps:
+      # LF CHECKOUTS ON WINDOWS.  Git for Windows converts text files to CRLF by default,
+      # and a FORMAT string with a ~-newline directive then reads "~\r\n": cram's tar.lisp
+      # failed to compile here with an error inside FORMATTER.  The sources are LF.
+      - name: LF line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with: { path: glass-sdl }
 
